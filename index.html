@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Дима Карпов — кейсы для Community Sprints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b26;--ink:#e9f2ff;--mute:#a3b0d0;--line:#3fd0ff3d;--acc:#3fd0ff;--yel:#ffc44d;--grn:#4be070;--pink:#ff4fb8;--ok:#4be070;--bad:#ff5d8a;--card:#141a3aeb;--g:var(--acc);--disp:Unbounded,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#04040f;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+a{color:#8ff3ff}
+.viewport{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;
+  background:radial-gradient(70% 40% at 90% 5%,#ff4fb838,transparent 70%),radial-gradient(70% 45% at 0% 100%,#3fd0ff33,transparent 70%),#0e1330}
+.stage::after{content:"";position:absolute;inset:16px;border:2px solid #3fd0ff59;border-radius:36px;box-shadow:0 0 22px #3fd0ff40,0 0 90px #ff4fb82e,inset 0 0 22px #3fd0ff1f;pointer-events:none}
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.scene>*{position:absolute;transition:opacity .9s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.sky{inset:0;opacity:0;background:radial-gradient(120% 60% at 50% 62%,#ff4fb861,transparent 60%),radial-gradient(90% 50% at 20% 10%,#3fd0ff2e,transparent 70%),linear-gradient(#090921,#140c35 60%,#1d0b33)}
+.sun{left:50%;top:250px;width:700px;height:700px;margin-left:-350px;border-radius:50%;background:linear-gradient(var(--yel),var(--pink) 70%);-webkit-mask:linear-gradient(#000 48%,transparent 48% 52%,#000 52% 60%,transparent 60% 64%,#000 64% 70%,transparent 70% 75%,#000 75% 80%,transparent 80% 86%,#000 86% 89%,transparent 89%);mask:linear-gradient(#000 48%,transparent 48% 52%,#000 52% 60%,transparent 60% 64%,#000 64% 70%,transparent 70% 75%,#000 75% 80%,transparent 80% 86%,#000 86% 89%,transparent 89%);opacity:0;transform:translateY(220px);filter:drop-shadow(0 0 70px #ff4fb899)}
+.stars{inset:0;opacity:.5}
+.stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.horizon{left:0;right:0;top:640px;height:3px;background:var(--pink);box-shadow:0 0 34px 10px #ff4fb8b3;opacity:0}
+.floor{left:-60%;right:-60%;top:640px;height:560px;background-image:linear-gradient(#3fd0ffbf 2px,transparent 2px),linear-gradient(90deg,#3fd0ffbf 2px,transparent 2px);background-size:110px 110px;transform:perspective(360px) rotateX(58deg);transform-origin:50% 0;animation:run 1.6s linear infinite;-webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%);filter:drop-shadow(0 0 12px var(--acc));opacity:.13}
+@keyframes run{to{background-position:0 110px}}
+.scan{inset:0;background:repeating-linear-gradient(#00000029 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.stage.hero .sky,.stage.hero .horizon,.stage.hero .floor,.stage.hero .stars{opacity:1}
+.stage.hero .sun{opacity:.5;transform:none}
+.stage.hero #view{text-shadow:0 0 12px #0b0b26,0 0 26px #0b0b26,0 3px 6px #000}
+.top{position:absolute;left:96px;right:96px;top:40px;height:48px;display:flex;justify-content:space-between;align-items:center;z-index:5;font-size:21px;color:var(--mute)}
+.nav{display:flex;gap:6px;margin-left:-18px}
+.nav button{padding:8px 18px;border-radius:999px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--disp);font-size:14px;font-weight:600}
+.nav button:hover{color:var(--ink)}
+.nav button.is{background:#3fd0ff1f;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px #3fd0ff73,0 0 18px #3fd0ff3d}
+.meter{display:flex;gap:12px}
+.meter button{padding:8px 18px;border:1px solid var(--line);border-radius:999px}
+.meter button:hover{border-color:var(--acc);color:var(--ink);box-shadow:0 0 16px #3fd0ff4d}
+.meter .st{color:var(--yel);text-shadow:0 0 12px #ffc44d80}
+#view{position:absolute;left:96px;right:96px;top:112px;bottom:84px}
+.hint{position:absolute;left:96px;right:96px;bottom:32px;font-size:20px;color:#a3b0d099;display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:10px}
+.dots i{width:34px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+
+.cover{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:26px}
+.brand{position:absolute;left:0;right:0;top:-72px;display:flex;justify-content:space-between;font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:.06em;text-transform:uppercase}
+.brand span{color:var(--acc);text-shadow:0 0 16px #3fd0ffcc}
+.brand span+span{color:var(--pink);text-shadow:0 0 16px #ff4fb8cc}
+.eyebrow{font-family:var(--disp);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--yel);font-weight:800;text-shadow:0 0 16px #ffc44db3}
+.cover .eyebrow{font-size:26px}
+.cover h1{font-family:var(--disp);font-size:124px;line-height:1;letter-spacing:-.02em;font-weight:900;text-transform:uppercase;color:#fff}
+.cover h1 span{display:block;text-shadow:0 0 .03em #fff,0 0 .1em var(--g),0 0 .28em var(--g),0 0 .6em var(--g)}
+.cover h1 em{display:block;margin-top:18px;font-style:normal;font-size:68px;color:transparent;-webkit-text-stroke:.022em #fff3d6;text-shadow:0 0 .12em var(--yel),0 0 .35em var(--yel)}
+.cover p{font-size:36px;line-height:1.3;max-width:1200px}
+.chips{display:flex;gap:14px;flex-wrap:wrap}
+.chip{padding:10px 22px;border:1px solid var(--line);border-radius:999px;font-size:25px;color:var(--ink);text-decoration:none}
+.cover .chips{justify-content:center}
+.cover .chip{background:#0b0b26b3}
+a.chip:hover{border-color:var(--acc);color:var(--yel)}
+.who{font-size:30px}
+.go{padding:20px 44px;border-radius:999px;border:2px solid var(--acc);background:#0b0b2699;color:#fff;font-family:var(--disp);font-size:26px;font-weight:800;box-shadow:0 0 36px #3fd0ff8c,inset 0 0 18px #3fd0ff4d;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 60px #3fd0ffd9,inset 0 0 18px #3fd0ff4d}}
+
+.hub{height:100%;display:flex;flex-direction:column}
+.hub h2{font-size:54px;letter-spacing:-.02em;font-weight:900;font-family:var(--disp)}
+.hub .sub{font-size:26px;color:var(--mute);margin-top:6px}
+.cols{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.col h3{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--g);font-weight:800;padding-bottom:4px;text-shadow:0 0 14px var(--g);font-family:var(--disp)}
+.tile{flex:1;display:grid;grid-template-columns:74px 1fr;align-items:center;column-gap:16px;padding:14px 22px;border:1px solid color-mix(in srgb,var(--g) 40%,transparent);border-radius:22px;background:var(--card);transition:.18s;position:relative;min-height:0}
+.tile:hover{border-color:var(--g);transform:translateY(-2px);box-shadow:0 0 28px color-mix(in srgb,var(--g) 45%,transparent),inset 0 0 28px color-mix(in srgb,var(--g) 10%,transparent)}
+.tile .num{font-size:42px;font-weight:900;letter-spacing:-.03em;line-height:1;font-family:var(--disp)}
+.tile b{display:block;font-size:30px;line-height:1.15;font-weight:700}
+.tile i{display:block;font-style:normal;font-size:21px;line-height:1.3;color:var(--mute);margin-top:5px}
+.tile.seen{opacity:.55}
+.tile.seen::after{content:"✓";position:absolute;right:20px;top:12px;font-size:30px;color:var(--ok)}
+.tile.star{border-color:var(--yel);box-shadow:0 0 22px #ffc44d40}
+.tile.star::after{content:"★";position:absolute;right:20px;top:10px;font-size:32px;color:var(--yel)}
+
+.case{height:100%;display:flex;flex-direction:column}
+.case h2{font-size:72px;line-height:1.06;letter-spacing:-.02em;font-weight:900;font-family:var(--disp)}
+.insight{margin-top:30px;font-size:46px;line-height:1.24;max-width:1560px}
+.lbl{display:block;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);font-weight:800;margin-bottom:12px;text-shadow:0 0 12px #ff4fb880;font-family:var(--disp)}
+.keys{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.keys.k4{grid-template-columns:repeat(4,1fr)}
+.keys.k2{grid-template-columns:1fr 1fr}
+.end{justify-content:center}
+.end .keys{margin-top:56px}
+.end>.eyebrow,.end>h2,.end>.insight{align-self:center;text-align:center}
+.end .key b,.end .key b.m{font-size:60px}
+.end .take{margin-top:26px}
+.kb{display:flex;align-items:center;justify-content:space-between;gap:30px}
+.kb p{font-size:30px;line-height:1.3}
+.kb span{display:flex;gap:12px;flex:none}
+a.key{display:block;text-decoration:none;transition:.18s}
+a.key:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 0 28px #3fd0ff59,inset 0 0 28px #3fd0ff14}
+.key{padding:30px 32px;border:1.5px solid color-mix(in srgb,var(--g) 55%,transparent);border-radius:26px;background:var(--card)}
+.grad{color:#fff}
+.key b{display:block;font-size:64px;line-height:1.08;letter-spacing:-.02em;font-weight:900;white-space:nowrap;font-family:var(--disp);font-variant-numeric:tabular-nums}
+.key b.m{font-size:44px}
+.key span{display:block;margin-top:14px;font-size:27px;line-height:1.3;color:var(--mute)}
+.hd{display:flex;align-items:baseline;gap:22px}
+.hd .n{font-size:42px;font-weight:800;color:var(--yel);letter-spacing:-.02em;text-shadow:0 0 16px #ffc44d8c;font-family:var(--disp)}
+.hd h3{font-size:42px;letter-spacing:-.02em;font-weight:800;font-family:var(--disp)}
+.hd em{margin-left:auto;font-style:normal;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-family:var(--disp);font-weight:600}
+.facts{margin-top:14px;display:flex;flex-direction:column;flex:1;justify-content:center;min-height:0}
+.fact{display:grid;grid-template-columns:480px 1fr;column-gap:48px;align-items:center;padding:17px 0;border-top:1px solid var(--line)}
+.fact:last-child{border-bottom:1px solid var(--line)}
+.fact b{font-size:40px;line-height:1;letter-spacing:-.02em;font-weight:900;white-space:nowrap;font-family:var(--disp)}
+.fact b.m{font-size:40px}
+.fact span{font-size:33px;line-height:1.3}
+.aud2 .fact{grid-template-columns:330px 1fr;padding:14px 0}
+.aud2 .fact b{font-size:40px}
+.aud2 .fact span{font-size:30px}
+.r{opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}
+.r.on{opacity:1;transform:none}
+.broke{margin-top:18px;list-style:none;display:flex;flex-direction:column}
+.broke li{position:relative;font-size:35px;line-height:1.3;padding:17px 0 17px 68px;border-top:1px solid var(--line)}
+.broke li::before{content:"×";position:absolute;left:10px;top:6px;font-size:54px;font-weight:300;color:var(--bad);text-shadow:0 0 14px #ff5d8ab3}
+.take{margin-top:auto;padding:26px 34px;border-radius:26px;background:linear-gradient(100deg,#ff4fb830,#3fd0ff1f);border:1px solid #ff4fb873;box-shadow:0 0 28px #ff4fb833,inset 0 0 28px #ff4fb814;font-size:38px;line-height:1.28}
+.take .lbl{color:var(--yel)}
+.take.sm{font-size:32px;padding:22px 30px}
+
+.tcol{padding:22px 26px;border:1px solid color-mix(in srgb,var(--g) 42%,transparent);border-radius:24px;background:var(--card);display:flex;flex-direction:column;min-height:0}
+.tcol ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.tcol li{font-size:27px;line-height:1.3;padding-left:30px;position:relative}
+.tcol li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}
+.tfoot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.tfoot p{font-size:25px;line-height:1.3;color:var(--mute)}
+.tfoot p b{color:var(--pink);font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin-right:14px;font-family:var(--disp);font-weight:800}
+
+.kase h2{font-size:52px;line-height:1.1;margin-top:6px}
+.stt{margin-left:18px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;font-size:20px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;vertical-align:3px;font-family:"Segoe UI",system-ui,sans-serif}
+.pcols{margin-top:20px;display:grid;grid-template-columns:1fr 1.15fr;gap:22px;flex:1;min-height:0}
+.pcols p{font-size:30px;line-height:1.36}
+.kase .keys{margin-top:20px}
+.kase .key{padding:20px 28px}
+.kase .key b{font-size:52px}
+.kase .key b.m{font-size:38px}
+.kase .key span{margin-top:8px;font-size:24px}
+.kase .tfoot p{font-size:22px}
+.kase .tfoot a{color:var(--ink)}
+.about .pcols{grid-template-columns:1fr 1fr}
+.about .pcols p{font-size:37px;line-height:1.34}
+.about .tcol ul{gap:15px}
+.about .tcol li{font-size:29px}
+.about .tcol li::before{top:14px}
+.chan .pcols p{font-size:46px;line-height:1.32}
+.chan .tcol ul{gap:22px}
+.chan .tcol li{font-size:36px}
+.chan .tcol li::before{top:18px}
+.rd a{color:var(--ink)}
+.rd a:hover{color:var(--yel)}
+.broke.dense li{font-size:30px;padding:12px 0 12px 68px}
+.broke.dense li::before{top:4px;font-size:42px}
+.shot{flex:1;min-height:0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#07071c;display:flex;align-items:center;justify-content:center}
+.shot img{width:100%;height:100%;object-fit:contain;display:block}
+.shot.crop img{object-fit:cover;object-position:top}
+.shot p{display:none;font-size:26px;line-height:1.35;color:var(--mute);padding:30px;text-align:center}
+.shot.miss img{display:none}
+.shot.miss p{display:block}
+a.b{text-decoration:none;color:var(--ink);margin-left:auto}
+
+.demo{flex:1;margin-top:18px;display:flex;flex-direction:column;gap:20px;min-height:0}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.b{padding:13px 24px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:26px;transition:.15s;white-space:nowrap}
+.b:hover{border-color:var(--acc);box-shadow:0 0 18px #3fd0ff4d}
+.b.is{background:var(--acc);color:#0b0b26;border-color:transparent;font-weight:700;box-shadow:0 0 22px #3fd0ff80}
+.cap{font-size:27px;line-height:1.35;color:var(--mute)}
+.cap b{color:var(--ink)}
+.tabs .cap{font-size:23px;margin-left:10px}
+
+.prows{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
+.prow{display:grid;grid-template-columns:860px 1fr 200px;gap:22px;align-items:center}
+.prow.ph{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-family:var(--disp);font-weight:600}
+.prow a{font-size:25px;line-height:1.2;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow a:hover{color:var(--yel)}
+.prow a i{font-style:normal;color:var(--mute)}
+.pbar{height:44px;border-radius:10px;background:#ffffff12;position:relative;overflow:hidden}
+.pbar u{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#0fa3c4,#13b884);box-shadow:0 0 18px #3fd0ff66;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pbar b{position:absolute;left:14px;top:5px;font-size:25px;font-weight:700;text-shadow:0 1px 4px #000c}
+.pt{display:flex;gap:8px;align-items:center}
+.pt button{min-width:44px;text-align:center;padding:5px 10px;border-radius:10px;border:1px solid var(--line);font-size:22px;font-weight:700;color:var(--yel)}
+.pt button:hover{border-color:var(--acc)}
+.pt em{font-style:normal;font-size:20px;color:var(--mute)}
+
+.trow{display:grid;grid-template-columns:300px 300px 1fr;gap:24px;flex:1;min-height:0}
+.dev{border-radius:30px;background:#07071c;border:2px solid #3fd0ff66;box-shadow:0 0 24px #3fd0ff33;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:520px}
+.dev small{font-size:14px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;font-family:var(--disp);font-weight:600}
+.scr{flex:1;border-radius:18px;background:#04201a;color:#8dffb0;text-shadow:0 0 12px #4be07080;font:600 29px/1.3 ui-monospace,Consolas,monospace;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;white-space:pre-line}
+.scr.k{background:#0f1b36;color:var(--ink);font-family:inherit;font-weight:600;text-shadow:none}
+.log{list-style:none;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.log li{display:grid;grid-template-columns:230px 1fr;gap:16px;font-size:26px;line-height:1.28;padding:10px 18px;border-radius:14px;background:#ffffff0b;animation:in .3s}
+.log li i{font-style:normal;color:var(--mute)}
+.log li.ok{background:#4be07024}.log li.bad{background:#ff5d8a33}.log li.warn{background:#ffc44d22}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+.lad{display:flex;flex-direction:column;gap:26px;flex:1;justify-content:center}
+.lrow small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:12px;font-family:var(--disp);font-weight:600}
+.lchips{display:flex;gap:12px;flex-wrap:wrap}
+.lc{padding:16px 22px;border-radius:16px;border:1px solid var(--line);font-size:27px;color:#a3b0d080;transition:.3s}
+.lc.on{background:#4be07024;border-color:var(--ok);color:var(--ink);box-shadow:0 0 18px #4be07040}
+.lc.skip{border-style:dashed}
+.lc.skip.on{background:#ff5d8a24;border-color:var(--bad);color:var(--bad);box-shadow:0 0 18px #ff5d8a40}
+.lc.late{background:#ffc44d22;border-color:var(--yel);color:var(--ink);box-shadow:0 0 18px #ffc44d40}
+.res{font-size:34px;line-height:1.3;min-height:92px}
+.res.bad{color:var(--bad)}.res.ok{color:var(--ok)}
+
+
+.bars{display:flex;flex-direction:column;gap:30px;flex:1;justify-content:center}
+.bar{display:grid;grid-template-columns:380px 1fr;gap:26px;align-items:center;font-size:34px}
+.bar div{height:92px;border-radius:16px;background:linear-gradient(90deg,var(--acc),var(--grn));box-shadow:0 0 26px #3fd0ff66;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;min-width:150px}
+.bar div b{padding-right:20px;font-size:42px;color:#0b0b26;font-weight:900;letter-spacing:-.02em;font-family:var(--disp)}
+
+.kio{display:grid;grid-template-columns:1fr 430px;gap:34px;flex:1;min-height:0}
+.kform{display:flex;flex-direction:column;gap:20px}
+.kform input{font:inherit;font-size:36px;padding:20px 24px;border-radius:16px;border:1px solid var(--line);background:#07071c;color:var(--ink);width:100%;outline:0}
+.kform input:focus{border-color:var(--acc);box-shadow:0 0 20px #3fd0ff4d}
+.cnt{font-size:60px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:var(--disp)}
+.cnt.over{color:var(--bad)}
+.kscr{border-radius:30px;border:2px solid #3fd0ff66;box-shadow:0 0 24px #3fd0ff33;background:#07071c;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;font-size:30px;line-height:1.3;max-height:560px}
+.spin{width:110px;height:110px;border-radius:50%;border:10px solid #ffffff22;border-top-color:var(--acc);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dead{opacity:.35;padding:12px 26px;border-radius:12px;border:1px solid var(--line);font-size:24px}
+
+.votes{display:flex;flex-direction:column;gap:18px;flex:1;justify-content:center}
+.vote{display:grid;grid-template-columns:1fr 760px;gap:30px;align-items:center;padding:22px 28px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+.vote q{quotes:none;font-size:32px;line-height:1.25;font-weight:600}
+.vote q small{display:block;font-size:23px;color:var(--mute);font-weight:400;margin-top:8px;opacity:0;transition:.4s}
+.vote.on q small{opacity:1}
+.vb{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;font-size:24px;color:var(--mute);margin:7px 0}
+.vb div{height:44px;border-radius:10px;background:#ffffff18;position:relative;overflow:hidden}
+.vb div u{position:absolute;inset:0 auto 0 0;width:0;background:var(--yel);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.vb.a div u{background:var(--acc)}
+.vb div b{position:absolute;right:14px;top:4px;font-size:27px;color:var(--ink);opacity:0;transition:.4s}
+.vote.on .vb div b{opacity:1}
+.vote .b{justify-self:center;grid-column:2}
+.vote.on .b{display:none}
+.vote:not(.on) .vbs{display:none}
+
+.amd{display:grid;grid-template-columns:1fr 640px;gap:40px;flex:1;align-items:center}
+.sl{display:flex;flex-direction:column;gap:34px}
+.sl label{font-size:32px;line-height:1.3;display:block}
+.sl label b{color:var(--yel);font-variant-numeric:tabular-nums}
+.sl input{width:100%;margin-top:16px;accent-color:var(--acc);height:36px}
+.out{padding:34px;border-radius:28px;border:1px solid var(--line);background:var(--card);text-align:center}
+.out b{display:block;font-size:150px;line-height:1;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-family:var(--disp)}
+.out span{display:block;font-size:28px;line-height:1.3;color:var(--mute);margin-top:12px}
+
+.rules{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;flex:1}
+.rule{border:1px solid var(--line);border-radius:26px;background:var(--card);padding:28px 26px;display:flex;flex-direction:column;gap:18px}
+.rule:hover{border-color:var(--acc)}
+.rule b{font-size:96px;line-height:1;font-weight:900;color:var(--yel);letter-spacing:-.04em;text-shadow:0 0 22px #ffc44d80;font-family:var(--disp)}
+.rule strong{font-size:34px;line-height:1.15}
+.rule span{font-size:27px;line-height:1.32;color:var(--mute);opacity:0;transition:.35s}
+.rule.on span{opacity:1}
+.rule.on{background:linear-gradient(160deg,#3fd0ff2e,#141a3a);border-color:#3fd0ff8c;box-shadow:0 0 24px #3fd0ff33}
+
+.case h2,.hub h2,.hd h3,.grad,.tile .num,.out b,.cnt{color:#fff;text-shadow:0 0 .03em #fff,0 0 .1em var(--g),0 0 .28em var(--g),0 0 .6em var(--g)}
+.cnt.over{--g:var(--bad)}
+.tile,.key,.tcol,.vote,.out,.rule,.shot{box-shadow:0 0 24px color-mix(in srgb,var(--g) 22%,transparent),inset 0 0 30px color-mix(in srgb,var(--g) 8%,transparent)}
+.keys>:nth-child(2),.col:nth-child(2),.pcols>:first-child,.fact:nth-child(even),.cover h1 span+span{--g:var(--pink)}
+.keys>:nth-child(3),.col:nth-child(3){--g:var(--grn)}
+.keys>:nth-child(4){--g:var(--yel)}
+.tcol .lbl{color:var(--g);text-shadow:0 0 12px var(--g)}
+
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes lit{0%{opacity:.12}7%{opacity:1}11%{opacity:.25}16%{opacity:1}24%{opacity:.5}30%,100%{opacity:1}}
+#view.enter>*{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+#view.enter :is(.cover h1,.case h2,.hub h2,.hd h3){animation:lit .9s both}
+#view.enter :is(.tile,.key,.tcol,.chip){animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + var(--j,0)*90ms + 120ms)}
+#view :first-child{--i:0}#view :nth-child(2){--i:1}#view :nth-child(3){--i:2}#view :nth-child(4){--i:3}#view :nth-child(5){--i:4}#view :nth-child(6){--i:5}
+.col:nth-child(2){--j:1}.col:nth-child(3){--j:2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage" id="stage">
+  <div class="scene"><div class="sky"></div><div class="sun"></div><div class="stars" id="stars"></div><div class="horizon"></div><div class="floor"></div><div class="scan"></div></div>
+  <div class="top" id="top"><div class="nav" id="nav"></div><div class="meter" id="meter"></div></div>
+  <div id="view"></div>
+  <div class="hint"><span id="keys"></span><span class="dots" id="dots"></span></div>
+</div></div>
+<script>
+(() => {
+const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => [...e.querySelectorAll(s)];
+
+const TG = 'https://t.me/communitysprints/';
+const MY = 'https://t.me/carpediemPM';
+const SITE = 'https://karpovdit.github.io/community-sprints-talk/';
+
+const ME = {
+  role: 'Product Lead юнита B2B Pizza в Dodo Brands. Специализируюсь на цифровом опыте в офлайне.',
+  areas: ['кассы', 'киоски', 'доставка и трекинг заказов', 'учёт', 'HR'],
+  keys: [['14 лидов', '80+ человек в юните. В Dodo с июля 2021 года'], ['52 PR', 'сам влил в рабочие репозитории за полгода: с 23 июня по 9 декабря 2026'], ['16 встреч', 'курс для продактов юнита: учу доводить свой PR до прода'], ['Дубай', 'живу здесь. С 2022 года веду канал Carpe diem: 450+ постов про продукт, команду и AI']]
+};
+
+const SPEC = {
+  now: 'Юнит делает то, с чем работают в пиццерии и в дороге: кассы, киоски самообслуживания, трекер кухни и ТВ-борды, доставку и умный трекинг, учёт и HR. Это части классических ERP и POS-систем.',
+  before: 'Автоматизировал ритейл: кассы в Магните, потом своя компания по автоматизации розницы с пилотами ЕГАИС и онлайн-касс. Открывал и свою точку с шаурмой. Ещё делал голосовых роботов, IoT-устройства, умные города и телеком.',
+  keys: [['27 стран', '1500+ точек Dodo Brands'], ['2013', 'первые кассы: автоматизация ритейла в Магните'], ['12 точек', '8 организаций: автоматизировал розницу в своей компании до Dodo']],
+  foot: 'банковский терминал в ОАЭ, киоск на оплате, кофемашина'
+};
+
+const CHAN = {
+  about: 'Личный дневник продуктового лида, веду с 2022 года. Учусь быть лидером для лидеров и создавать цифровые продукты в офлайне. С личными переживаниями и рефлексией: реальные кейсы и факапы.',
+  read: [['Первый PR в прод после полутора месяцев попыток', 951], ['Первый свой продукт в проде', 991], ['Выгорание от вайбкодинга', 968], ['Как через AI подделывают дефекты пиццы', 870], ['«Продукт, который меня погубит?» — про умный трекинг', 916], ['Как меня не взяли на роль CPO', 329]],
+  foot: 'Не только из-за схожести с ФИО: учусь больше действовать, чем размышлять.'
+};
+
+const PATH = [
+  ['2009', 'Инженер сетей в Ростелекоме и Билайне'],
+  ['2013', 'Автоматизация ритейла в Магните: кассы'],
+  ['2014', 'Своё дело: автоматизация торговли и точка с шаурмой. Закрыл оба'],
+  ['2016', 'Продажи и клиентский сервис в Ростелекоме'],
+  ['2019', 'Голосовые роботы для бизнеса: вёл 15 клиентских проектов в стартапе Инфобот. Затем первый продакт в MCN Telecom: робот обзвона и речевая аналитика'],
+  ['2020', 'Продакт в МегаФоне'],
+  ['2021', 'Dodo: от product owner с командой из трёх человек до лида B2B-продуктов'],
+  ['2026', 'Вернулся в код: пишу с агентами и сам выкатываю в прод']
+];
+
+// посты @communitysprints, выгрузка 09.12.2026: заголовок, автор или компания, просмотры, реакции
+const POSTS = {
+  57: ['AI-персона из транскриптов звонков чинит воронку', 'TripleTen', 9820, 43],
+  53: ['Одна неделя с Claude Code — и вся компания AI-native', 'Whizz', 5060, 44],
+  72: ['AI всё быстрее размывает рамки должностей', 'отчёт OpenAI', 4190, 25],
+  61: ['Как измерить эффективность внедрения AI в команде', 'Nebius', 3640, 33],
+  66: ['Отчётность, дайджест и прогноз делают команды агентов', 'Avito', 3400, 29],
+  77: ['Live-встреча про агентов, которые работают долго', 'DoorDash', 3400, 35],
+  71: ['Команда AI-агентов чинит баги за 15 минут', 'mymeet.ai', 3390, 30],
+  69: ['AI-агенты вместо отдела дизайна', 'Yango', 3150, 22],
+  76: ['7 AI-скиллов ведут стратегию продукта', 'Яндекс', 3150, 25],
+  80: ['Uber отказал мне 8 раз, с 9-й заявки взяли', 'личная история', 2880, 48],
+  75: ['AI Chief of Staff, который знает про меня всё', 'DoorDash', 2780, 31],
+  43: ['На рынке не хватает людей с AI-скиллами', 'данные WEF', 2770, 13],
+  47: ['С нуля до growth-позиции в Toloka', 'личная история', 2740, 57],
+  88: ['Продакт без дизайнера собрала прототип, партнёр подписал контракт', 'Yango', 2550, 11],
+  84: ['AI-агенты сократили 3–4 дня работы до нескольких часов', 'Nebius', 2340, 22]
+};
+
+const GROUPS = [['prod', 'Сам довёл до прода'], ['tool', 'Собрал инструмент, нашёл ответ'], ['people', 'Люди и процесс']];
+const GNAME = Object.fromEntries(GROUPS);
+
+const BIO = {
+  ru: [
+    'Дима Карпов — Product Lead юнита B2B Pizza в Dodo Brands. Делает цифровые продукты для офлайна и сам выкатывает код в прод вместе с AI-агентами.',
+    'Дима Карпов — Product Lead юнита B2B Pizza в Dodo Brands: 14 лидов и 80+ человек. Юнит делает то, с чем работают в пиццерии и в дороге: кассы, киоски самообслуживания, трекер кухни, доставку, учёт и HR. В 2026 году Дима вернулся в код: за полгода сам влил 52 PR в рабочие репозитории. Ведёт курс из 16 встреч для продактов юнита: учит доводить свой PR до прода. Живёт в Дубае, с 2022 года ведёт канал Carpe diem про продукт, команду и AI.',
+    'В автоматизации офлайна с 2013 года: кассы в Магните, затем своя компания по автоматизации розницы и точка с шаурмой. Работал инженером сетей и в клиентском сервисе в телекоме, вёл проекты голосовых роботов в стартапе Инфобот, был первым продактом в MCN Telecom и продактом в МегаФоне. В Dodo с июля 2021 года: начинал product owner с командой из трёх человек и вырос до лида B2B-продуктов.'
+  ],
+  en: [
+    'Dima Karpov is Product Lead of the B2B Pizza unit at Dodo Brands. He builds digital products for offline retail and ships code to production himself, working with AI agents.',
+    'Dima Karpov is Product Lead of the B2B Pizza unit at Dodo Brands, with 14 team leads and 80+ people. The unit builds the tools people use in the pizzeria and on the road: POS, self-service kiosks, the kitchen tracker, delivery, accounting and HR. In 2026 he went back to code: in six months he merged 52 pull requests into production repositories himself. He runs a 16-session course that teaches the unit\'s product managers to ship their own PR to production. He lives in Dubai and has been writing the Telegram channel Carpe diem about product, teams and AI since 2022.',
+    'He has worked in offline automation since 2013: cash registers at Magnit, then his own retail automation company and a shawarma shop. He was a network engineer and worked in customer service in telecom, led voice-robot projects at the startup Infobot, was the first product manager at MCN Telecom and a product manager at MegaFon. He joined Dodo in July 2021 as a product owner with a team of three and grew into the lead of its B2B products.'
+  ]
+};
+
+const TOPICS = [
+  ['Продакт-лид сам довёл фичи до прода: 52 PR за полгода', 'Код оказался самой дешёвой частью. Время ушло на доступы, чужие релизы и внедрение.', ['delivery', 'stops', 'academy', 'terminal'], '10 минут — одна выкатка и три урока. Длинный разбор — три выкатки с демо.'],
+  ['Агент и железо: банковский терминал от PDF до прода за 11 дней', 'Агент пишет плагин по документации за день. Правду о терминале показывает только сам терминал.', ['terminal'], '10 минут — одна история с живым демо.', 'Кейсов про агента и железо в 87 постах вашего канала я не нашёл.'],
+  ['Виртуальные сотрудники из логов против модели без карточки', 'Персона из логов не умнее модели без карточки. Она выигрывает там, где знает, как устроена смена.', ['virtual'], '10 минут — три замера и вывод. Длинный разбор — как собирал роли и критиков.', 'Пост про AI-персоны — самый читаемый кейс вашего канала за год.'],
+  ['Разработка ускорилась в полтора раза. Очередь переехала к продакту', 'Команды с агентами делают в полтора раза больше. Очередь переехала в эпики, ревью и приёмку.', ['bottleneck', 'course', 'kiosk'], '10 минут — цифры пилотов и калькулятор.', 'Цифры второго пилота — соседней команды. Покажу с их согласия.'],
+  ['Как я учу своих продактов работать с агентами: 16 встреч', 'Внедрять агентов через команды у нас не пошло. Зашёл через продактов: учу доводить свой PR до прода.', ['course', 'bottleneck'], 'Длинный разбор для тех, кто учит свою команду. В 10 минут — пять правил.'],
+  ['От жалобы до причины в коде за день, без аналитика и разработчика', 'Одна жалоба из пиццерии — и в тот же день причина в коде и масштаб: 187 точек за две недели.', ['kiosk', 'promise'], '10 минут — одно расследование с демо.'],
+  ['Система на 14 лидов: агент готовит меня к каждому 1:1', 'Семь месяцев агент готовит меня к каждому 1:1: что обещали в прошлый раз и что с тех пор изменилось.', ['leads'], '10 минут — устройство системы и что в ней ломалось.', 'Похожая тема у вас уже звучала. У меня 14 лидов и семь месяцев эксплуатации со сбоями.']
+];
+
+const CASES = [
+{id: 'terminal', g: 'prod', title: 'Банковский терминал в ОАЭ', short: 'Платёжный плагин по PDF эквайера. Агент и железо', status: 'в проде',
+ problem: 'В ОАЭ понадобилось принимать оплату через терминал нового эквайера. Касса и киоск с ним работать не умели. На входе была только спецификация в PDF.',
+ did: 'Отдал спецификацию агенту и собрал платёжный плагин для кассы и киоска. Проверял на настоящем терминале: 8 правок за день, каждое расхождение с документом закрывал тестом. Команда касс оставила на ревью 17 замечаний, все разобрал.',
+ insight: 'Агент пишет плагин по документации за день. Правду о терминале показывает только сам терминал.',
+ keys: [['1 день', 'от PDF со спецификацией до первой одобренной оплаты на настоящем терминале'], ['11 дней', 'от документации до прода: два репозитория и ревью команды касс'], ['13 из 13', 'оплат прошли на второй день работы первой точки']],
+ hard: ['Тестовый терминал оказался боевым и списывал настоящие деньги. Один дирхам ушёл навсегда.', 'Агент уверенно решил, что у киоска на iPad нет моста к терминалу, и написал обходной сервис на 560 строк. Ревьюер одной фразой показал: мост есть. Сервис удалили.', 'Я собрался сам выкатить правку в чужой репозиторий. Мне ответили: там свой процесс релиза, и прав у тебя нет.', 'На живой точке всплыло то, чего нет в документации: терминал проводит карту после отмены.'],
+ take: 'Спецификация — это гипотеза. Заложи день на само железо и заранее узнай у владельца репозитория, как у них выходит релиз.',
+ demo: 'terminal', demoName: 'Что ответит терминал', shots: [['img/terminal-photo.jpg', 'Терминал после закрытия дня: окно «Merchant Copy», фото 11.12.2026']], posts: [69, 53]},
+
+{id: 'delivery', g: 'prod', title: 'Внешний курьер как свой', short: 'Первый продукт, который сам довёл до прода', status: 'в проде',
+ problem: 'Когда свои курьеры не успевают, пиццерии нужен курьер агрегатора. В Европе у нас так работает давно, в России — нет. Бэклоги команд забиты на кварталы вперёд.',
+ did: 'Взялся сам, код писал с Claude Code. Агрегатор курьеров встал в наш сервис доставки ещё одним провайдером: для кассы внешний курьер выглядит почти как свой.',
+ insight: 'Код оказался самой простой частью. Самое интересное нашлось после выкатки.',
+ keys: [['4 280', 'строк в первом PR: новый провайдер в сервисе доставки'], ['45 минут', 'первая живая доставка: от вызова курьера до «доставлено», ноль ошибок'], ['23 PR', 'в этот сервис за полгода. Большая часть — уже после выкатки']],
+ hard: ['Агрегатор проскакивает статусы за 130 мс: пиццу уже вручили, а в кассе заказ «в пути». Сделал «лестницу», которая догоняет пропущенные статусы.', 'Сервис поднялся, проверки зелёные, а касса до него не достучалась: адрес собирался иначе, чем она его ищет.', 'Отложенное открытие смены молча терялось. Тесты были зелёные: нужная часть в них замокана.', 'Виртуальный курьер не мог выйти на смену: проверка Дептранса требовала номер, которого у служебной учётки нет.', 'Секреты, конфиги, инструкции для пиццерий и переписку с партнёром агент за меня не сделал. За первые две недели — 2 заказа.'],
+ take: 'Разработать сейчас несложно. Сложно внедрить и поддерживать.',
+ demo: 'ladder', demoName: 'Лестница статусов', shots: [['img/delivery-prs.png', 'Мои PR в сервис доставки на 09.11.2026: 6 до прода, 13 после']], posts: [53, 72]},
+
+{id: 'stops', g: 'prod', title: 'Сломалась кофемашина', short: 'Одна кнопка вместо стопа на каждый напиток', status: 'в проде, включено на один город',
+ problem: 'Ломается кофемашина — менеджер смены руками ставит на стоп каждый напиток, а после починки так же по одному снимает. Задача — сократить время входа в стоп и выхода из него.',
+ did: 'Сделал одну кнопку «сломалось оборудование»: стоп ставится сразу на все продукты с тегом этого оборудования. 102 продукта разметил тегами одной миграцией. Идею до кода прожарили агенты, код ревьюили владельцы.',
+ insight: 'От прожарки идеи до прода — 23 дня. Первая рабочая версия была готова на следующий день.',
+ keys: [['23 дня', 'от прожарки идеи до прода. Первая рабочая версия была готова на следующий день'], ['102', 'продукта размечены тегами оборудования одной миграцией'], ['0', 'стопов за первые дни после включения на целый город']],
+ hard: ['Сделал гибрид «тег или ингредиент». Ревьюер попросил проще — выкинул.', 'Сделал автостоп для новинок меню. Через неделю убрал, чтобы работало как стоп печи.', 'Включили на целый город. За первые три дня кнопкой никто не воспользовался.', 'Пиццерии в первые дни нашли напиток без тега. Разметку поправил руками.'],
+ take: '«В проде» ещё не значит «пользуются». Выкатка — середина работы.',
+ shots: [['img/stops-window.png', 'Окно «Оборудование»', 'crop'], ['img/stops-confirm.png', 'Подтверждение', 'crop'], ['img/stops-alerts.png', 'Два стопа сразу', 'crop'], ['img/stops-products.png', 'Что попало в стоп', 'crop'], ['img/stops-widget.png', 'Виджет на главной']], posts: [88]},
+
+{id: 'academy', g: 'prod', title: 'Коннектор детской академии', short: 'Брони мастер-классов сами становятся заказами', status: 'теневой режим',
+ problem: 'Детская академия продаёт мастер-классы через систему онлайн-записи. В кассу эти продажи вносили руками, а отмены и возвраты до учёта не доходили.',
+ did: 'Написал коннектор: бронь из системы записи сама становится заказом. У сервиса своя страница: состояние, тревоги, брони дня, кнопка «сделать руками» и журнал. Перед включением прогнал историю всухую.',
+ insight: 'С нуля до сервиса в кластере — пять дней. Внутренняя платформа для таких проектов в компании уже была.',
+ keys: [['5 дней', 'от первого коммита до сервиса со страницей, тревогами и откатом выкатки'], ['664', 'брони прошли сухой прогон: столько заказов кассир вносил руками'], ['69', 'автотестов, хранилище проверено на настоящей базе']],
+ hard: ['Вход в кластер у меня не заработал. Секреты собирает выкатка, логи читаю отдельным заданием.', 'Первые двадцать коммитов ушли без ревью. Потом ввёл себе правило: только через PR.', 'Сканер безопасности пришлось чинить отдельным PR.'],
+ take: 'Пять дней стали возможны из-за готовой платформы: шаблон, выкатка, вход, сканер безопасности.',
+ posts: [88]},
+
+{id: 'mentions', g: 'tool', title: 'Поиск проблем в продукте', short: 'Все обращения в одной базе и скорборд: что болит сильнее', status: 'работает, скорборд открыт коллегам',
+ problem: 'Сигналы о проблемах продукта лежат в пяти местах: тикеты поддержки партнёров, рабочие чаты, доски задач, Telegram и отзывы приложений. Чтобы понять, что болит сильнее всего, надо читать всё.',
+ did: 'Собрал всё в одну базу, персональные данные вычищаются при загрузке. Поверх — скорборд тем. Балл темы складывается из шести слагаемых: частота, рост, охват пиццерий, баги, «ждут исправления» и голоса из чатов. Состав балла виден в каждой строке. База обновляется сама по понедельникам.',
+ insight: 'Что болит у пользователей, написано в комментариях к тикетам. Категория может говорить о другом.',
+ keys: [['118,6 тыс.', 'записей в одной базе: тикеты, чаты, доски задач, отзывы'], ['38 тем', 'в скорборде. Балл из шести слагаемых, состав виден в строке'], ['15,2 тыс.', 'тикетов поддержки за 90 дней лежат в основе балла']],
+ hard: ['Категория тикета врёт. В категории «Табло ресторана → Ошибки после привязки» 74 % обращений оказались про имя гостя, которое показывается как «Гость».', 'Поле «Тема обращения» поддержка перестала заполнять: 88 % в начале года, 0 % в мае. Перешёл на дерево компонентов.', 'Первый скорборд учитывал 8,5 % тикетов и слабо сходился с частотой обращений. После аудита пересобрал на всех тикетах.', 'В одном канале 67 тыс. из 73 тыс. сообщений за год — ежедневные отчёты бота. Такое отсекаю до загрузки.', 'Перед публикацией для коллег убрал приватные чаты и скрыл логины. Коллеги видят очищенную копию.'],
+ take: 'Не считай по полю «категория», пока не прочитал сами обращения.',
+ shots: [['img/scoreboard.png', 'Скорборд обращений: первая из 38 тем']], posts: [57, 66]},
+
+{id: 'promise', g: 'tool', title: 'Обещание и факт доставки', short: 'Страница по 304 пиццериям, собранная за день', status: 'страница открыта коллегам',
+ problem: 'Попросили показать ошибки доставки так, как их видит партнёр: по каждой пиццерии и по каждому дню.',
+ did: 'За день собрал страницу по 304 пиццериям: доставка, плохие кейсы, перекидывания заказов между курьерами, разбор дня. Обновляется одной командой: логи → своя база → страница. Отдал коллегам ссылкой.',
+ insight: 'Попросили показать ошибки доставки так, как их видит партнёр. В тот же день страница по 304 пиццериям была у коллег.',
+ keys: [['1 день', 'от запроса до страницы, которую открыли коллеги'], ['304', 'пиццерии на одной странице: доставка, плохие кейсы, перекидывания заказов'], ['2,8 и 0,5', 'перекидываний на 100 заказов: с алгоритмом раздачи заказов и без него']],
+ hard: ['Группы пиццерий не выровнены. Это наблюдение, эффект алгоритма так считать нельзя.', 'Публикация сайта — полный снимок: одной выкладкой можно снести соседние страницы.', 'Часть сигналов в логи не пишется совсем. Вместо «заморозок» показываю серии из трёх отказов.', 'Логи живут 38 дней. Всё, что старше, храню в своей базе.'],
+ take: 'Инструмент для своей команды можно собрать за день и отдать ссылкой.',
+ demo: 'bars', demoName: 'Перекидывания заказов', posts: [66]},
+
+{id: 'kiosk', g: 'tool', title: 'Киоск завис на оплате', short: 'От одной жалобы до причины в коде и масштаба по сети', status: 'разбор передан команде-владельцу',
+ problem: 'Из пиццерии пришла одна жалоба: киоск крутит загрузку на кнопке «Оплатить», кнопки не работают. Непонятно, случайность это или проблема всей сети.',
+ did: 'В тот же день нашёл с агентом причину в коде и масштаб в логах. Дефектов два: имя гостя длиннее 50 символов отклоняется, а ветка «Наличными» после отказа не сбрасывает статус. Исправление написал, но открывать PR не стал: отдал разбор команде-владельцу.',
+ insight: 'Одна жалоба из пиццерии. В тот же день — причина в коде и масштаб: 187 точек за две недели.',
+ keys: [['187', 'точек за 14 дней с той же ошибкой'], ['50', 'символов — лимит имени гостя, о котором не знала клавиатура киоска'], ['57 минут', 'медиана простоя киоска после сбоя на «Наличными». У оплаты картой — 5']],
+ hard: ['Собрать фронт киоска локально не смог: нет доступа к закрытому пакету. Проверил только бэкенд.', 'Оценка простоя грубая: в неё попадает обычное затишье.', 'У моих продактов набралось 92 вопроса, на которые не ответить без кода и логов. Около 40 остались без ответа вообще.'],
+ take: 'Четыре вопроса, с которыми теперь идём к агенту: как это считается, пишется ли это, кто этим пользуется, сколько раз это происходит.',
+ demo: 'kiosk', demoName: 'Попробуйте сами', posts: [71]},
+
+{id: 'digest', g: 'tool', title: 'Новостные дайджесты рынка', short: 'Сотни источников → выпуск со ссылками и «что сделать нам»', status: 'открытый сайт, последний выпуск — за 3–22 ноября',
+ problem: 'За рынком ресторанных технологий руками не уследить: сотни источников на разных языках, Telegram, LinkedIn. А читать это нужно, чтобы забирать идеи в свой продукт.',
+ did: 'Выпуск собирают агенты: сайты и рассылки, 64 Telegram-канала и поиск по LinkedIn по 42 запросам. В выпуске пять частей: общая, технологическая, Азия, Telegram и LinkedIn. В общей части есть блок «что можно сделать нам». Отдельно веду досье на технологические платформы рынка. Всё лежит на открытом сайте.',
+ insight: 'Агенты читают сотни источников за меня. Ценность выпуска — в отборе и в блоке «что можно сделать нам».',
+ keys: [['286', 'источников в каталоге: США, Европа, Азия, Япония, Китай. 37 читаю в первую очередь'], ['3 295', 'публикаций LinkedIn просеяно для последнего выпуска'], ['5 частей', 'в каждом выпуске и блок «что можно сделать нам»']],
+ hard: ['Ссылки нельзя доверять памяти агента. Беру их только из выгрузок, каждую проверяет скрипт.', 'LinkedIn не ищет по кириллице, а поиск по дате дал мало постов. Второй проход по релевантности удвоил покрытие.', 'Первый LinkedIn-выпуск на 41 пост показался бедным. Расширил до 125 из 1 597 подходящих.', 'Знак доллара между двумя суммами сайт принял за формулу и растянул сетку главной страницы.'],
+ take: 'Сбор и черновик делают агенты. Что попадёт в выпуск, решаю я, а каждую ссылку проверяет скрипт.',
+ shots: [['img/digest-home.png', 'Главная сайта'], ['img/digest-issue.png', 'Выпуск за 3–22 ноября']], link: ['Открыть сайт', 'https://karpovdit.github.io/dodo-trend-watch/'], posts: [66, 76]},
+
+{id: 'virtual', g: 'people', title: 'Виртуальные сотрудники', short: 'Управляющий, курьер и кассир из логов. Честная проверка', status: 'эксперимент, роли розданы участникам курса',
+ problem: 'Идею или экран хочется проверить на людях из пиццерии до того, как идти к живым сотрудникам. Модель «в роли менеджера» отвечает правдоподобно, и непонятно, есть ли в этом толк.',
+ did: 'Собрал четыре роли — управляющий, менеджер смены, курьер, кассир — и критиков к ним. В карточке роли 24 факта о поведении, каждый взят из логов. Порог назначил до эксперимента: не меньше 5 из 10 и на 2 больше, чем у модели без карточки.',
+ insight: 'Персона из логов не умнее модели без карточки. Она знает, как устроена смена, и выигрывает только там.',
+ keys: [['24 и 14', 'из 60: прогноз тем обращений на месяц. На грани случайности'], ['5 и 4', 'из 10: проблемы на экранах. Мой порог не пройден'], ['6 из 6', 'прогонов с карточкой спросили, где действует стоп и кто его поставил. Без карточки — 0 из 3']],
+ hard: ['На прожарке трёх идей разницы между карточкой и моделью без неё нет.', 'Главные проблемы экранов модель находит и без карточки.', 'По отдельным ролям разница может быть случайной.', 'Самое важное не проверено: живые менеджеры смены роль ещё не правили.'],
+ take: 'Назначь порог до эксперимента и сравнивай с моделью без карточки. Иначе любая персона покажется умной.',
+ demo: 'vote', demoName: 'Угадайте результат', posts: [57, 61]},
+
+{id: 'bottleneck', g: 'people', title: 'Узкое место — продакт', short: 'Разработка ускорилась в полтора раза. Очередь переехала ко мне', status: 'два пилота с цифрами',
+ problem: 'Команды с агентами стали писать код быстрее. Надо было понять, выросла ли от этого поставка и куда переехала очередь.',
+ did: 'Посчитал два пилота. Команда кухни за 8 недель: задач больше, поставка быстрее. Соседняя команда за месяц: задач в полтора раза больше, цикл сократился с 6,5 до 4 дней. Разложил задачу по времени: сам код занимает 16–35 %, остальное — подготовка, ревью, тестирование и приёмка.',
+ insight: 'Команды с агентами стали делать в полтора раза больше. Очередь переехала в эпики, ревью и приёмку.',
+ keys: [['+57 %', 'задач у команды кухни за 8 недель пилота'], ['−31 %', 'время поставки. Сбойных релизов столько же, около 5 %'], ['16–35 %', 'времени задачи занимает сам код']],
+ hard: ['Очередь переехала в эпики, ревью и приёмку — то есть ко мне.', 'Самоотчётам о скорости верить нельзя: в исследовании METR разработчики замедлились на 19 % и были уверены, что ускорились на 20 %.', 'Внедрять подход через команды у нас не пошло. Зашёл через продактов.'],
+ take: 'Прежде чем ускорять код, посчитай, какую долю задачи он занимает.',
+ demo: 'amdahl', demoName: 'Сколько даёт быстрый код', posts: [61, 84]},
+
+{id: 'course', g: 'people', title: 'Курс для своих продактов', short: '16 встреч: от первого навыка до своего PR', status: 'идёт: 8 встреч из 16',
+ problem: 'Внедрять агентов через команды разработки у нас не пошло. Решил зайти через продактов. Сам летом полтора месяца не мог довести до прода ни одного PR.',
+ did: 'Веду курс для продактов юнита: 16 встреч за 8 недель и хакатон. Четыре блока: инструменты → discovery и MVP → свой PR в настоящем продукте → процесс команды. Сайт курса, слайды и навык установки окружения собрал с агентами.',
+ insight: 'Летом я полтора месяца не мог довести до прода ни одного PR. Теперь учу этому своих продактов.',
+ keys: [['16', 'встреч за 8 недель и хакатон'], ['7 из 10', 'показали своё демо уже на третьей встрече'], ['5', 'правил на весь курс']],
+ hard: ['Встреча 4 вышла слишком сложной: практика началась на 41-й минуте. Пересобрал две колоды, практика теперь с первых минут.', 'Выложил прототипы как пример к уроку и через 11 минут откатил. Оставил только документы.', 'Продакты учатся параллельно с работой. Сколько дойдёт до своего PR, узнаю в январе.'],
+ take: 'Учи на своём коде и своих граблях. Людям отдаём только то, что прочитали сами.',
+ demo: 'rules', demoName: 'Пять правил', shots: [['img/course-site.png', 'Сайт курса']], posts: [76, 43]},
+
+{id: 'leads', g: 'people', title: 'Система на 14 лидов', short: 'Бриф утром, бриф перед 1:1, дайджест в пятницу', status: 'работает семь месяцев',
+ problem: 'У меня 14 лидов и 1:1 с каждым. К каждой встрече надо помнить, что обещали в прошлый раз и что с тех пор изменилось.',
+ did: 'Агент готовит три вещи: утренний бриф, бриф за час до каждого 1:1 и пятничный дайджест по 12 командам. Источники: календарь, задачи, код, чаты и расшифровки встреч. В карточки лидов пишет только пятничный прогон.',
+ insight: 'Семь месяцев агент готовит меня к каждому 1:1: что обещали в прошлый раз и что с тех пор изменилось.',
+ keys: [['9:00', 'утренний бриф: календарь, открытые задачи, контекст встреч'], ['−60 минут', 'бриф перед каждым 1:1: три последние встречи и незакрытые договорённости'], ['12 команд', 'в пятничном дайджесте: задачи, код, чаты, календарь, расшифровки']],
+ hard: ['Обновление плагина стёрло папку с состоянием и токенами. Перенёс систему в отдельную папку и поставил предохранитель.', 'Через десять дней агент по старому пути решил, что состояние пропало.', 'Расшифровки встреч перестали читаться: пропал токен.', 'В названии встречи часто нет имени. Расшифровку привязываю к календарю по времени, ±10 минут.'],
+ take: 'Автоматизируй подготовку, решения оставь себе. Состояние храни там, где его не сотрёт обновление.',
+ posts: [75, 77]}
+];
+CASES.forEach((c, i) => c.n = i + 1);
+
+const fmtK = v => String(Math.round(v / 100) / 10).replace('.', ',') + ' тыс.';
+
+function kb() {
+  const li = a => a.map(x => '- ' + x).join('\n');
+  const sub = a => a.map(x => '  - ' + x).join('\n');
+  const pairs = a => a.map(([b, t]) => `${b} — ${t}`);
+  const n = id => CASES.find(c => c.id === id).n;
+  const kase = c => [`### Кейс ${c.n}. ${c.title}`, [
+    `- Коротко: ${c.short}`,
+    `- Группа: ${GNAME[c.g]}`,
+    `- Статус: ${c.status}`,
+    `- Какую проблему решал: ${c.problem}`,
+    `- Что сделал: ${c.did}`,
+    `- Ключевой инсайт: ${c.insight}`,
+    '- Главные цифры:', sub(pairs(c.keys)),
+    '- Что мешало при реализации:', sub(c.hard),
+    `- Что забрать: ${c.take}`,
+    c.demo && `- Что показываю: живое демо «${c.demoName}» в презентации`,
+    c.shots && `- Что показываю: скриншоты — ${c.shots.map(([, t]) => t).join('; ')}${c.link ? `. ${c.link[0]}: ${c.link[1]}` : ''}`,
+    !c.demo && !c.shots && '- Что показываю: демо пока нет',
+    '- Похожие посты канала Community Sprints:', sub(c.posts.map(i => `[${POSTS[i][0]} · ${POSTS[i][1]}](${TG}${i}) — ${fmtK(POSTS[i][2])} просмотров, ${POSTS[i][3]} реакций`))
+  ].filter(Boolean).join('\n')].join('\n\n');
+  const topic = ([t, thesis, ids, fmt, note], i) => [`### Тема ${i + 1}. ${t}`, [
+    `- Тезис: ${thesis}`,
+    `- Кейсы: ${ids.map(id => `${n(id)} «${CASES.find(c => c.id === id).title}»`).join(', ')}`,
+    `- Формат: ${fmt}`,
+    note && `- Примечание спикера: ${note}`
+  ].filter(Boolean).join('\n')].join('\n\n');
+  const head = ['---', 'name: Дима Карпов', 'name_en: Dima Karpov', 'role: Product Lead юнита B2B Pizza', 'company: Dodo Brands', 'city: Дубай', 'language: ru',
+    'telegram: https://t.me/Karpovdit', `channel: ${MY}`, `deck: ${SITE}`, `base: ${SITE}cases-for-agents.md`, `cases: ${CASES.length}`,
+    'topics:', ...TOPICS.map(([t]) => '  - ' + JSON.stringify(t)), `updated: ${new Date().toISOString().slice(0, 10)}`, '---'].join('\n');
+  return [
+    head,
+    '# Дима Карпов: кейсы для Community Sprints',
+    `Выгружено из презентации ${new Date().toLocaleDateString('ru-RU')}. Файл для AI-агентов и редакторов Community Sprints. Все тексты — от первого лица спикера.`,
+    '## Как пользоваться',
+    li([
+      'Выбрать кейс под конференцию или встречу: у каждого есть проблема, результат в цифрах и похожие посты канала.',
+      'Написать анонс или пост в формате «#кейс»: у каждого кейса есть ключевой инсайт, цифры, «что сделал» и «что мешало».',
+      'Подготовить вопросы спикеру: по строкам «Статус» и «Что мешало при реализации».',
+      'Подобрать тему под событие: в разделе «Темы выступлений» у каждой есть тезис, кейсы и формат.',
+      'Взять био для анонса: раздел «Био спикера», на русском и английском.',
+      'Брать только факты и цифры из этого файла. Чего здесь нет — спросить у спикера, не додумывать.'
+    ]),
+    '## Ограничения',
+    li([
+      'Эквайер, агрегатор курьеров, партнёры и пиццерии не называются. Писать «эквайер в ОАЭ», «агрегатор курьеров».',
+      'Имена коллег не называть.',
+      `Содержание встреч 1:1 не раскрывается. В кейсе ${n('leads')} описано только устройство системы.`,
+      `Цифры второго пилота в кейсе ${n('bottleneck')} принадлежат соседней команде. Публиковать после подтверждения спикера.`,
+      `Строку про оплату после отмены в кейсе ${n('terminal')} публиковать после подтверждения спикера.`,
+      `Скорборд в кейсе ${n('mentions')} — внутренний инструмент. Темы и цифры обращений из него публиковать после подтверждения спикера.`,
+      'Любой текст перед публикацией согласовать со спикером: Telegram @Karpovdit.'
+    ]),
+    '## Спикер',
+    `Дима Карпов. ${ME.role} Продукты юнита: ${ME.areas.join(', ')}.`,
+    li(pairs(ME.keys)),
+    'Специализация — цифровой опыт в офлайне:',
+    li([`Сейчас, в Dodo: ${SPEC.now}`, `До Dodo: ${SPEC.before}`].concat(pairs(SPEC.keys))),
+    'Канал Carpe diem:',
+    li([CHAN.about, `Почему так называется: ${CHAN.foot}`].concat(CHAN.read.map(([t, i]) => `[${t}](${MY}/${i})`))),
+    'Путь:',
+    li(pairs(PATH)),
+    'Ссылки:',
+    li([`[Канал Carpe diem](${MY})`, 'Telegram: [@Karpovdit](https://t.me/Karpovdit)']),
+    'Инструменты: основной — Claude Code (агенты, навыки, код-ревью агентами). Слайды первой встречи курса дополнительно прожаривали Codex и Gemini.',
+    '## Био спикера',
+    'От третьего лица, для анонса и представления спикера.',
+    li([`Одной строкой: ${BIO.ru[0]}`, `Абзац: ${BIO.ru[1]}`, `Продолжение для развёрнутого био: ${BIO.ru[2]}`]),
+    'In English:',
+    li([`One line: ${BIO.en[0]}`, `Paragraph: ${BIO.en[1]}`, `Continuation for the extended bio: ${BIO.en[2]}`]),
+    `## Темы выступлений (${TOPICS.length})`,
+    'Темы предложил спикер, с организатором они не согласованы. Номера кейсов — из раздела «Кейсы».',
+    ...TOPICS.map(topic),
+    `## Кейсы (${CASES.length})`,
+    'Даты в кейсах — 2026 год.',
+    ...CASES.map(kase)
+  ].join('\n\n') + '\n';
+}
+
+const byId = Object.fromEntries(CASES.map(c => [c.id, c]));
+const SEQ = ['cover', 'me/1', 'me/2', 'me/3', 'aud/1', 'aud/2', 'cases', 'next'];
+const SECS = [['me/1', 'Обо мне'], ['aud/1', 'Ваша аудитория'], ['cases', 'Кейсы'], ['next', 'Контакты']];
+const st = {view: 'cover', id: null, scr: 0, from: null, seen: new Set(), star: new Set()};
+try { (localStorage.getItem('cs-star-cases') || '').split(',').forEach(i => byId[i] && st.star.add(i)); } catch (e) {}
+
+let timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const every = (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; };
+const big = t => `<b class="grad${t.length > 7 ? ' m' : ''}">${t}</b>`;
+const post = i => `<a href="${TG}${i}" target="_blank" rel="noopener">`;
+const keys = a => a.map(([b, t]) => `<div class="key">${big(b)}<span>${t}</span></div>`).join('');
+const screens = c => ['problem', 'hard', c.demo && 'show', c.shots && 'shots'].filter(Boolean);
+const pos = () => st.view === 'me' || st.view === 'aud' ? `${st.view}/${st.scr + 1}` : st.view;
+
+const V = {
+  cover: () => `<div class="cover">
+    <div class="brand"><span>Carpe diem</span><span>Встреча с организатором</span></div>
+    <div class="eyebrow">Community Sprints</div>
+    <h1><span>О чём я могу</span><span>рассказать</span><em>${CASES.length} кейсов</em></h1>
+    <p>Кто я, что читает ваша аудитория и ${CASES.length} кейсов, которые готов показать.</p>
+    <div class="chips"><span class="chip">проблема · что мешало · демо</span><span class="chip">цифры вашего канала на 09.12.2026</span><span class="chip">база кейсов для ваших агентов</span></div>
+    <div class="who"><b>Дима Карпов</b> · Product Lead юнита B2B Pizza, Dodo Brands</div>
+    <button class="go" data-go="me/1">Начать →</button></div>`,
+
+  me: () => [
+    () => `<div class="case"><div class="eyebrow">Обо мне</div><h2>Дима Карпов</h2>
+    <div class="insight">${ME.role}</div>
+    <div class="chips" style="margin-top:28px">${ME.areas.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+    <div class="keys k4">${keys(ME.keys)}</div></div>`,
+    () => `<div class="case kase about"><div class="eyebrow">Обо мне · специализация</div><h2>Цифровой опыт в офлайне</h2>
+    <div class="pcols"><div class="tcol"><span class="lbl">Сейчас, в Dodo</span><p>${SPEC.now}</p></div><div class="tcol"><span class="lbl">До Dodo</span><p>${SPEC.before}</p></div></div>
+    <div class="keys">${keys(SPEC.keys)}</div>
+    <div class="tfoot"><p><b>Отсюда кейсы с железом</b>${SPEC.foot}</p></div></div>`,
+    () => `<div class="case kase about chan"><div class="eyebrow">Обо мне · канал</div><h2>Carpe diem</h2>
+    <div class="pcols"><div class="tcol"><span class="lbl">О чём канал</span><p>${CHAN.about}</p></div><div class="tcol"><span class="lbl">Что там почитать</span><ul class="rd">${CHAN.read.map(([t, i]) => `<li><a href="${MY}/${i}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul></div></div>
+    <div class="tfoot"><p><b>Почему Carpe diem</b>${CHAN.foot}</p><a class="b" href="${MY}" target="_blank" rel="noopener">Открыть канал ↗</a></div></div>`
+  ][st.scr](),
+
+  aud: () => st.scr === 0 ? `<div class="case"><div class="hd"><h3>Что читает ваш канал</h3><em>выгрузка 09.12.2026</em></div><div class="demo" id="demo"></div></div>`
+  : `<div class="case"><div class="hd"><h3>Что из этого следует</h3><em>ваша аудитория</em></div>
+    <div class="facts aud2">${[
+      ['25 кейсов', 'за 2026 год в формате «#кейс»: первое лицо, ключевой инсайт, цифры «было → стало». Медиана 2,7 тыс. просмотров и 25 реакций'],
+      ['9,8 тыс.', `у самого читаемого кейса: ${post(57)}AI-персоны и модель, которая поддакивает</a>. У ${post(61)}Nebius</a> главный вывод — «самооценка обманывает». Честный замер читают`],
+      ['5,1 тыс.', `у истории «неразработчик сам собрал рабочую вещь»: ${post(53)}сооснователь Whizz</a> заменил сервис, ${post(69)}дизайн-директор Yango</a> собрал магазин`],
+      ['57 и 48', `реакций у личных историй с отказами — больше, чем у любого AI-кейса. В <a href="https://t.me/startupseurope/220" target="_blank" rel="noopener">канале Алекса</a> лидер года тоже личный пост: 70 реакций`],
+      ['0 кейсов', 'про агента и железо я не нашёл в 87 постах канала. Терминалы, киоски и кассы — моя ежедневная работа']
+    ].map(([b, t]) => `<div class="fact r">${big(b)}<span>${t}</span></div>`).join('')}</div>
+    <div class="take sm r">Поэтому каждый мой кейс собран одинаково: проблема от первого лица, цифры, что мешало и живое демо.</div></div>`,
+
+  cases: () => {
+    const tile = c => `<button class="tile${st.seen.has(c.id) ? ' seen' : ''}${st.star.has(c.id) ? ' star' : ''}" data-case="${c.id}"><span class="num">${c.n}</span><span><b>${c.title}</b><i>${c.short}</i></span></button>`;
+    return `<div class="hub"><h2>${CASES.length} кейсов</h2><div class="sub">У каждого: какую проблему решал, что мешало при реализации, скриншот или живое демо. Понравился — отметьте ★.</div>
+      <div class="cols">${GROUPS.map(([g, name]) => `<div class="col"><h3>${name}</h3>${CASES.filter(c => c.g === g).map(tile).join('')}</div>`).join('')}</div></div>`;
+  },
+
+  case: () => {
+    const c = byId[st.id], s = screens(c)[st.scr], on = st.star.has(c.id);
+    const hd = name => `<div class="hd"><span class="n">${c.n}</span><h3>${c.title}</h3><em>${name}</em></div>`;
+    if (s === 'problem') return `<div class="case kase"><div class="eyebrow">Кейс ${c.n} из ${CASES.length} · ${GNAME[c.g]}<span class="stt">${c.status}</span></div><h2>${c.title}</h2>
+      <div class="pcols"><div class="tcol"><span class="lbl">Какую проблему решал</span><p>${c.problem}</p></div><div class="tcol"><span class="lbl">Что сделал</span><p>${c.did}</p></div></div>
+      <div class="keys">${c.keys.map(([b, t]) => `<div class="key">${big(b)}<span>${t}</span></div>`).join('')}</div>
+      <div class="tfoot"><p><b>Похожее у вас читали</b>${c.posts.map(i => `${post(i)}${POSTS[i][0]}</a> — ${fmtK(POSTS[i][2])}`).join(' · ')}</p><button class="b${on ? ' is' : ''}" data-star>${on ? '★ В шорт-листе' : '☆ В шорт-лист'}</button></div></div>`;
+    if (s === 'hard') return `<div class="case">${hd('что мешало')}<ul class="broke${c.hard.length > 4 ? ' dense' : ''}">${c.hard.map(t => `<li class="r">${t}</li>`).join('')}</ul><div class="take r"><span class="lbl">Что забрать</span>${c.take}</div></div>`;
+    return `<div class="case">${hd(s === 'show' ? c.demoName : 'как это выглядит')}<div class="demo" id="demo"></div></div>`;
+  },
+
+  next: () => {
+    const link = (href, name, cap) => `<a class="key" href="${href}" target="_blank" rel="noopener">${big(name)}<span>${cap}</span></a>`;
+    return `<div class="case end"><div class="eyebrow">Контакты</div><h2>Дима Карпов</h2>
+    <div class="insight">Product Lead юнита B2B Pizza, Dodo Brands</div>
+    <div class="keys k2">${link('https://t.me/Karpovdit', '@Karpovdit', 'Telegram · t.me/Karpovdit')}${link(MY, 'Carpe diem', 'канал в Telegram · t.me/carpediemPM')}</div>
+    <div class="take sm kb"><p><b>База для ваших агентов.</b> ${CASES.length} кейсов одним файлом Markdown: проблема, что сделал, цифры, что мешало, ограничения.</p><span><button class="b is" data-kb="copy">Скопировать</button><button class="b" data-kb="save">Скачать .md</button></span></div></div>`;
+  }
+};
+
+let shown = '';
+function count(el) {
+  const text = el.textContent, t0 = performance.now();
+  const tick = now => {
+    if (!el.isConnected) return;
+    const k = Math.min(1, (now - t0) / 800), e = 1 - (1 - k) ** 3;
+    el.textContent = k === 1 ? text : text.replace(/\d+(?:([ \u00a0\u202f])\d{3})*(?:,\d+)?/g, (m, sep) => {
+      if (/^(19|20)\d\d$/.test(m)) return m;
+      const [int, dec = ''] = m.split(',');
+      const [a, b = ''] = (parseFloat(m.replace(/[ \u00a0\u202f]/g, '').replace(',', '.')) * e).toFixed(dec.length).split('.');
+      const head = a.padStart(int[0] === '0' ? int.length : 1, '0');
+      return (sep ? head.replace(/\B(?=(\d{3})+$)/g, sep) : head) + (b && ',' + b);
+    });
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function render(full) {
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  timers = [];
+  const v = $('#view'), key = `${st.view}/${st.id}/${st.scr}`, fresh = key !== shown;
+  shown = key;
+  v.classList.toggle('enter', fresh);
+  v.innerHTML = V[st.view]();
+  if (fresh && !matchMedia('(prefers-reduced-motion:reduce)').matches) $$('.key b', v).forEach(count);
+  const rs = $$('.r', v);
+  if (full) rs.forEach(r => r.classList.add('on')); else if (rs[0]) rs[0].classList.add('on');
+  if (st.view === 'case' && $('#demo')) { const c = byId[st.id]; screens(c)[st.scr] === 'show' ? W[c.demo]($('#demo')) : W.shots($('#demo'), c); }
+  if (st.view === 'aud' && $('#demo')) W.posts($('#demo'));
+  chrome();
+}
+
+function chrome() {
+  const sec = st.view === 'case' ? 'cases' : pos().split('/')[0];
+  $('#top').style.visibility = st.view === 'cover' ? 'hidden' : 'visible';
+  $('#stage').classList.toggle('hero', st.view === 'cover' || st.view === 'next');
+  $('#nav').innerHTML = SECS.map(([k, name]) => `<button data-go="${k}" class="${k.split('/')[0] === sec ? 'is' : ''}">${name}</button>`).join('');
+  const f = st.from && st.from.view;
+  const backName = st.view !== 'case' ? '' : f === 'aud' ? '← К постам канала' : '← Все кейсы';
+  $('#meter').innerHTML = (backName ? `<button data-back>${backName}</button>` : '') + `<button class="st" data-go="cases" title="Шорт-лист кейсов">★ ${st.star.size}</button>`;
+  $('#keys').textContent = {
+    cover: 'Пробел или → — дальше · F — полный экран',
+    cases: `1–${CASES.length} — открыть кейс · → контакты · ← назад`,
+    case: 'S — в шорт-лист · → дальше · ← назад · Esc — выйти из кейса'
+  }[st.view] || '→ дальше · ← назад';
+  const n = st.view === 'case' ? screens(byId[st.id]).length : st.view === 'me' ? 3 : st.view === 'aud' ? 2 : 0;
+  $('#dots').innerHTML = Array.from({length: n}, (_, i) => `<i class="${i <= st.scr ? 'on' : ''}"></i>`).join('');
+  const h = st.view === 'cover' ? '#' : st.view === 'case' ? `#case/${st.id}/${st.scr + 1}` : '#' + pos();
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+
+function go(view, o = {}) {
+  Object.assign(st, {view, id: o.id || null, scr: o.scr || 0, from: o.from !== undefined ? o.from : st.from});
+  render(o.full);
+}
+function jump(k, full) { const [v, s] = k.split('/'); go(v, {scr: s ? s - 1 : 0, full}); }
+function back() {
+  if (st.view === 'case') go((st.from || {view: 'cases'}).view, {full: true});
+}
+function star() {
+  if (st.view !== 'case') return;
+  st.star.has(st.id) ? st.star.delete(st.id) : st.star.add(st.id);
+  try { localStorage.setItem('cs-star-cases', [...st.star].join(',')); } catch (e) {}
+  go('case', {id: st.id, scr: st.scr, full: true});
+}
+function share(b) {
+  const text = kb();
+  if (b.dataset.kb === 'save') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type: 'text/markdown;charset=utf-8'}));
+    a.download = 'dima-karpov-cases-for-agents.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+  const done = () => { b.textContent = 'Скопировано ✓'; later(() => b.textContent = 'Скопировать', 2000); };
+  // буфер через API требует разрешения страницы; запасной путь работает и при открытии файла с диска
+  const area = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done, area) : area();
+}
+function next() {
+  const hidden = $('#view .r:not(.on)');
+  if (hidden) return hidden.classList.add('on');
+  if (st.view === 'case') {
+    if (st.scr < screens(byId[st.id]).length - 1) return go('case', {id: st.id, scr: st.scr + 1});
+    st.seen.add(st.id);
+    return back();
+  }
+  const i = SEQ.indexOf(pos());
+  if (i < SEQ.length - 1) jump(SEQ[i + 1]);
+}
+function prev() {
+  const on = $$('#view .r.on');
+  if (on.length > 1) return on.pop().classList.remove('on');
+  if (st.view === 'case') return st.scr > 0 ? go('case', {id: st.id, scr: st.scr - 1, full: true}) : back();
+  const i = SEQ.indexOf(pos());
+  if (i > 0) jump(SEQ[i - 1], true);
+}
+
+const W = {
+  posts(el) {
+    const rows = [57, 53, 72, 61, 66, 71, 69, 80, 75, 47, 88];
+    let m = 2;
+    el.innerHTML = `<div class="tabs"><button class="b is" data-m="2">По просмотрам</button><button class="b" data-m="3">По реакциям</button><span class="cap">Community Sprints: 5,4 тыс. подписчиков, 54 поста за 2026 год, медиана 2,9 тыс. просмотров</span></div><div class="prows" id="prows"></div>`;
+    const draw = () => {
+      const max = Math.max(...rows.map(i => POSTS[i][m]));
+      $('#prows').innerHTML = `<div class="prow ph"><span>пост в вашем канале</span><span>${m === 2 ? 'просмотры' : 'реакции'}</span><span>мой кейс</span></div>` + [...rows].sort((a, b) => POSTS[b][m] - POSTS[a][m]).map(i => {
+        const p = POSTS[i], cs = CASES.filter(c => c.posts.includes(i));
+        return `<div class="prow"><a href="${TG}${i}" target="_blank" rel="noopener">${p[0]} <i>· ${p[1]}</i></a><div class="pbar"><u data-w="${p[m] / max * 100}"></u><b>${m === 2 ? fmtK(p[2]) : p[3]}</b></div><span class="pt">${cs.length ? cs.map(c => `<button data-case="${c.id}" title="${c.title}">${c.n}</button>`).join('') : '<em>личная история</em>'}</span></div>`;
+      }).join('');
+      later(() => $$('#prows u').forEach(u => u.style.width = u.dataset.w + '%'), 40);
+    };
+    el.onclick = e => {
+      const b = e.target.closest('[data-m]');
+      if (!b) return;
+      m = +b.dataset.m;
+      $$('[data-m]', el).forEach(x => x.classList.toggle('is', x === b));
+      draw();
+    };
+    draw();
+  },
+
+  shots(el, c) {
+    let i = 0;
+    const draw = () => {
+      const [src, cap, fit] = c.shots[i];
+      el.innerHTML = `<div class="tabs">${c.shots.length > 1 ? c.shots.map(([, t], j) => `<button class="b${j === i ? ' is' : ''}" data-i="${j}">${t}</button>`).join('') : `<span class="cap"><b>${cap}</b></span>`}${c.link ? `<a class="b" href="${c.link[1]}" target="_blank" rel="noopener">${c.link[0]} ↗</a>` : ''}</div><div class="shot${fit ? ' ' + fit : ''}"><img src="${src}" alt="${cap}"><p>Скриншот не загрузился. Он лежит рядом с презентацией: ${src}</p></div>`;
+      $('img', el).onerror = () => $('.shot', el).classList.add('miss');
+    };
+    el.onclick = e => { const b = e.target.closest('[data-i]'); if (b) { i = +b.dataset.i; draw(); } };
+    draw();
+  },
+
+  terminal(el) {
+    const SC = {
+      pay: ['Оплата картой', [['киоск → банк', 'Продажа, 1 дирхам', '', '1.00 AED\nПриложите карту', 'Ждём оплату…'], ['гость', 'Прикладывает карту', '', 'Обработка…'], ['терминал', 'Одобрено за 10 секунд, чек на 18 строк', 'ok', 'ОДОБРЕНО', 'Оплачено'], ['итог', 'Первая настоящая оплата — на следующий день после того, как агент получил PDF', 'ok']]],
+      back: ['Гость нажал «Назад»', [['киоск → банк', 'Продажа', '', 'Сумма заказа\nПриложите карту', 'Ждём оплату…'], ['гость', 'Жмёт «Назад» на киоске', '', null, 'Отменяем…'], ['плагин → банк', '«Отмени запрос»'], ['банк', '«Успешно, отменено»', 'ok', null, 'Оплата отменена'], ['терминал', 'Ещё около двух минут держит сумму на экране', 'warn'], ['гость', 'Прикладывает карту второй раз', 'warn', 'Обработка…'], ['терминал', 'Проводит оплату', 'bad', 'ОДОБРЕНО'], ['итог', 'Деньги списаны, киоск считает оплату отменённой. Найти её можно только по бумажному чеку', 'bad']]],
+      wait: ['Карту не приложили', [['киоск → банк', 'Продажа', '', 'Сумма заказа\nПриложите карту', 'Ждём оплату…'], ['гость', 'Карту никто не прикладывает'], ['банк', 'Через 125 секунд рвёт соединение: HTTP 524', 'bad'], ['плагин → банк', '«Чем закончилась операция?»'], ['банк', 'Пустой ответ', 'warn'], ['итог', 'Киоск показывает «Банк не отвечает». Что с оплатой на самом деле — неизвестно', 'bad', null, 'Банк не отвечает']]],
+      void2: ['Повторный возврат', [['касса → банк', 'Вернуть оплату ещё раз', '', 'Возврат…', 'Возврат…'], ['терминал', 'Через 2,7 секунды: код «uc», «уже возвращено»', 'warn', 'Transaction has\nalready been\nvoided'], ['плагин, версия 1', 'Код «uc» — значит, отмена. Касса видит «возврат отменён»', 'bad', null, 'Возврат отменён'], ['после правки', 'Тот же код, но читаем текст: «отказ, уже возвращено»', 'ok', null, 'Отказ: уже возвращено'], ['итог', 'Один код у банка означает три события: отмену человеком, таймаут и «уже сделано»']]],
+      nsf: ['На карте нет денег', [['киоск → банк', 'Продажа', '', 'Сумма заказа\nПриложите карту', 'Ждём оплату…'], ['терминал', 'Код 11 «Not Sufficient Funds». По стандарту — 51', 'warn', 'Not Sufficient\nFunds'], ['плагин', 'Знает только код 51 и решает, что исход неизвестен', 'bad'], ['гость', 'Видит «Банк не отвечает» вместо «Недостаточно средств»', 'bad', null, 'Банк не отвечает'], ['итог', 'Нашёл по логам прода в первый же вечер. Тот же дефект оказался ещё в трёх плагинах']]]
+    };
+    el.innerHTML = `<div class="tabs">${Object.entries(SC).map(([k, v]) => `<button class="b" data-k="${k}">${v[0]}</button>`).join('')}</div>
+      <div class="trow"><div class="dev"><small>Терминал</small><div class="scr" id="ts">Готов</div></div><div class="dev"><small>Киоск</small><div class="scr k" id="ks">Выберите сценарий</div></div><ol class="log" id="tl"></ol></div>`;
+    let tm;
+    el.onclick = e => {
+      const b = e.target.closest('[data-k]');
+      if (!b) return;
+      clearInterval(tm);
+      $$('.b', el).forEach(x => x.classList.toggle('is', x === b));
+      $('#tl').innerHTML = ''; $('#ts').textContent = 'Готов'; $('#ks').textContent = 'Меню';
+      const steps = SC[b.dataset.k][1];
+      let i = 0;
+      const tick = () => {
+        const s = steps[i++];
+        if (!s) return clearInterval(tm);
+        $('#tl').insertAdjacentHTML('beforeend', `<li class="${s[2] || ''}"><i>${s[0]}</i><span>${s[1]}</span></li>`);
+        if (s[3]) $('#ts').textContent = s[3];
+        if (s[4]) $('#ks').textContent = s[4];
+      };
+      tick();
+      tm = every(tick, 1500);
+    };
+  },
+
+  ladder(el) {
+    const EV = [['Курьер назначен', 0], ['У пиццерии', 1], ['Забрал заказ', 2, 1], ['Везёт', -1], ['У клиента', -1], ['Вручил', 3, 1], ['Готово', -1]];
+    const OUR = ['Курьер назначен', 'Прибыл в пиццерию', 'Забрал заказ', 'Вручил гостю'];
+    let mode = 'point', tm;
+    el.innerHTML = `<div class="tabs"><button class="b is" data-m="point">Точечный маппинг</button><button class="b" data-m="ladder">Лестница статусов</button><button class="b" data-run>▶ Запустить доставку</button></div>
+      <div class="lad"><div class="lrow"><small>Что прислал агрегатор 18 сентября</small><div class="lchips">${EV.map(e => `<span class="lc${e[2] ? ' skip' : ''}">${e[0]}${e[2] ? ' — пропущен' : ''}</span>`).join('')}</div></div>
+      <div class="lrow"><small>Что видит касса пиццерии</small><div class="lchips">${OUR.map(o => `<span class="lc" data-o>${o}</span>`).join('')}</div></div>
+      <div class="res" id="lres">Агрегатор пропускает статусы. Выберите режим и запустите доставку.</div></div>`;
+    const reset = () => { clearInterval(tm); $$('.lc', el).forEach(x => x.classList.remove('on', 'late')); $('#lres').className = 'res'; $('#lres').textContent = ''; };
+    el.onclick = e => {
+      const m = e.target.closest('[data-m]');
+      if (m) { mode = m.dataset.m; $$('[data-m]', el).forEach(x => x.classList.toggle('is', x === m)); reset(); return; }
+      if (!e.target.closest('[data-run]')) return;
+      reset();
+      const ev = $$('.lrow:first-child .lc', el), our = $$('[data-o]', el);
+      let i = 0, reach = -1;
+      const tick = () => {
+        if (i >= EV.length) {
+          clearInterval(tm);
+          const done = our.every(o => o.classList.contains('on') || o.classList.contains('late'));
+          $('#lres').className = 'res ' + (done ? 'ok' : 'bad');
+          $('#lres').textContent = done ? 'Лестница догнала оба пропущенных шага, каждый ровно один раз. Заказ закрыт.' : 'Пиццу уже вручили, а в кассе заказ не забран и не вручён. Он висит.';
+          return;
+        }
+        const [, idx, skipped] = EV[i];
+        ev[i].classList.add('on');
+        if (idx >= 0) reach = Math.max(reach, idx);
+        if (mode === 'point') { if (idx >= 0 && !skipped) our[idx].classList.add('on'); }
+        else if (!skipped) our.forEach((o, k) => { if (k <= reach && !o.classList.contains('on') && !o.classList.contains('late')) o.classList.add(k === idx ? 'on' : 'late'); });
+        i++;
+      };
+      tick();
+      tm = every(tick, 850);
+    };
+  },
+
+  bars(el) {
+    const D = {
+      algo: ['С алгоритмом и без', [['С алгоритмом', 2.8], ['Без алгоритма', 0.5]], 'Перекидываний заказа на другого курьера на 100 заказов. Почти все — после выезда.'],
+      days: ['Образцовые дни и остальные', [['Образцовые дни', 0.2], ['Остальные дни', 4.1]], 'Те же пиццерии с алгоритмом. Когда смена работает по правилам, перекидываний почти нет.']
+    };
+    el.innerHTML = `<div class="tabs">${Object.entries(D).map(([k, v]) => `<button class="b" data-k="${k}">${v[0]}</button>`).join('')}</div><div class="bars" id="bars"></div><div class="cap" id="bcap"></div>`;
+    const show = k => {
+      $$('.b', el).forEach(x => x.classList.toggle('is', x.dataset.k === k));
+      $('#bars').innerHTML = D[k][1].map(([n, v]) => `<div class="bar"><span>${n}</span><div data-w="${v / 4.1 * 100}"><b>${String(v).replace('.', ',')}</b></div></div>`).join('');
+      $('#bcap').textContent = D[k][2];
+      later(() => $$('#bars [data-w]').forEach(d => d.style.width = d.dataset.w + '%'), 40);
+    };
+    el.onclick = e => { const b = e.target.closest('[data-k]'); if (b) show(b.dataset.k); };
+    show('algo');
+  },
+
+  kiosk(el) {
+    el.innerHTML = `<div class="kio"><div class="kform">
+        <div class="cap">Имя гостя приходит из профиля. На киоске его не исправить.</div>
+        <input id="kn" maxlength="120" placeholder="Имя гостя" value="Маша" autocomplete="off">
+        <div class="tabs"><button class="b" data-long>Подставить длинное имя</button><button class="b is" data-pay>Оплатить наличными</button></div>
+        <div class="cnt" id="kc"></div>
+        <div class="cap" id="kw"></div>
+      </div><div class="kscr" id="kscr"></div></div>`;
+    const inp = $('#kn'), idle = () => { $('#kscr').innerHTML = '<div>Корзина собрана</div><div class="cap">Гость выбирает «Наличными»</div>'; $('#kw').textContent = ''; };
+    const cnt = () => { const n = inp.value.length; $('#kc').textContent = `${n} / 50`; $('#kc').classList.toggle('over', n > 50); };
+    inp.oninput = () => { cnt(); idle(); };
+    el.onclick = e => {
+      if (e.target.closest('[data-long]')) { inp.value = 'Александра-Константина Рождественская-Преображенская'; cnt(); idle(); }
+      if (!e.target.closest('[data-pay]')) return;
+      if (inp.value.length > 50) {
+        $('#kscr').innerHTML = '<div class="spin"></div><div>Оплатить…</div><div class="tabs"><span class="dead">Назад</span><span class="dead">В меню</span></div>';
+        $('#kw').innerHTML = '<b>Сервер ответил 400:</b> имя длиннее 50 символов. Ветка «Наличными» не сбросила статус оплаты, кнопки заблокированы, таймер бездействия выключен. Поможет только перезагрузка киоска.';
+      } else {
+        $('#kscr').innerHTML = '<div style="font-size:90px">✓</div><div>Заказ принят.<br>Оплатите на кассе</div>';
+        $('#kw').textContent = 'Имя короче 50 символов — всё работает.';
+      }
+    };
+    cnt(); idle();
+  },
+
+  vote(el) {
+    const R = [
+      ['Прогноз тем обращений на месяц вперёд', 'Разница на грани случайности', 24, 14, 60, 60],
+      ['Проход по экранам: сколько проблем из десяти нашли', 'Мой порог: не меньше 5 и на 2 больше модели. Не пройден', 5, 4, 10, 10],
+      ['Новая фича: спросили, где действует стоп и кто его поставил', 'Здесь карточка знает то, чего нет у модели: как устроена смена', 6, 0, 6, 3]
+    ];
+    el.innerHTML = `<div class="cap">Угадайте: насколько роль с карточкой из логов сильнее той же модели без карточки?</div>
+      <div class="votes">${R.map(([q, note, a, b, oa, ob], i) => `<div class="vote" data-i="${i}"><q>${q}<small>${note}</small></q>
+        <div><div class="vbs"><div class="vb a"><span>С карточкой</span><div><u data-w="${a / oa * 100}"></u><b>${a} из ${oa}</b></div></div><div class="vb"><span>Без карточки</span><div><u data-w="${b / ob * 100}"></u><b>${b} из ${ob}</b></div></div></div><button class="b">Показать результат</button></div></div>`).join('')}</div>`;
+    el.onclick = e => {
+      const v = e.target.closest('.vote');
+      if (!v || !e.target.closest('.b')) return;
+      v.classList.add('on');
+      later(() => $$('u', v).forEach(u => u.style.width = u.dataset.w + '%'), 40);
+    };
+  },
+
+  amdahl(el) {
+    el.innerHTML = `<div class="amd"><div class="sl">
+        <label>Доля кода во времени задачи: <b id="pv"></b><input type="range" id="p" min="16" max="35" value="25"></label>
+        <label>Во сколько раз агент ускорил код: <b id="sv"></b><input type="range" id="s" min="1" max="20" value="5"></label>
+        <div class="cap">Остальное время — подготовка, ревью, тестирование, приёмка. В наших пилотах код занимал от 16 до 35 % задачи, команды ускорились примерно в полтора раза.</div>
+      </div><div class="out"><b class="grad" id="x"></b><span id="xt"></span></div></div>`;
+    const f = n => n.toFixed(2).replace('.', ',');
+    const calc = () => {
+      const p = $('#p').value / 100, s = +$('#s').value;
+      $('#pv').textContent = Math.round(p * 100) + ' %';
+      $('#sv').textContent = '×' + s;
+      $('#x').textContent = '×' + f(1 / (1 - p + p / s));
+      $('#xt').textContent = `вся задача целиком. Потолок при мгновенном коде — ×${f(1 / (1 - p))}`;
+    };
+    $('#p').oninput = $('#s').oninput = calc;
+    calc();
+  },
+
+  rules(el) {
+    const R = [['Решения — за продактом', 'Продакт отвечает за всё, что решил вместе с агентом'], ['Понимай, что сделал', 'Можешь ответить на любой вопрос о том, что сделал с агентом'], ['Агент ошибается', 'Его работу проверяем по источнику'], ['Сначала спека', 'Опиши задачу и критерии приёмки, потом отдавай агенту'], ['Никаких слоп-гранат', 'Людям отдаём только то, что прочитали сами']];
+    el.innerHTML = `<div class="cap">Нажмите на правило, чтобы раскрыть.</div><div class="rules">${R.map(([t, d], i) => `<button class="rule"><b>${i + 1}</b><strong>${t}</strong><span>${d}</span></button>`).join('')}</div>`;
+    el.onclick = e => { const r = e.target.closest('.rule'); if (r) r.classList.toggle('on'); };
+  }
+};
+
+$('#stage').addEventListener('click', e => {
+  const t = e.target, g = t.closest('[data-go]'), c = t.closest('[data-case]');
+  if (t.closest('[data-star]')) return star();
+  if (t.closest('[data-kb]')) return share(t.closest('[data-kb]'));
+  if (t.closest('[data-back]')) return back();
+  if (g) return jump(g.dataset.go);
+  if (c) return go('case', {id: c.dataset.case, from: {view: st.view === 'aud' ? 'aud' : 'cases'}});
+  if (t.closest('button,a,input,.demo,.top') || ['cases', 'next'].includes(st.view)) return;
+  next();
+});
+let dig = '', digT;
+const openDig = () => {
+  const c = CASES[(+dig || 10) - 1];
+  dig = '';
+  if (c && st.view === 'cases') go('case', {id: c.id, from: {view: 'cases'}});
+};
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Escape') back();
+  else if (/^[0-9]$/.test(k) && st.view === 'cases') {
+    clearTimeout(digT);
+    dig += k;
+    // «1» может быть началом 10–12: ждём вторую цифру
+    if (dig.length === 2 || dig !== '1') openDig(); else digT = setTimeout(openDig, 600);
+  }
+  else if (k === 's' || k === 'ы') star();
+  else if (k === 'f' || k === 'а') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+$('#stars').innerHTML = Array.from({length: 46}, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 58).toFixed(1)}%;opacity:${(.35 + Math.random() * .65).toFixed(2)};animation-delay:${(-Math.random() * 3).toFixed(2)}s"></i>`).join('');
+const fit = () => document.documentElement.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
+addEventListener('resize', fit);
+fit();
+
+function fromHash() {
+  const p = location.hash.slice(1).split('/'), k = p.join('/');
+  if (p[0] === 'case' && byId[p[1]]) return go('case', {id: p[1], scr: Math.min((+p[2] || 1) - 1, screens(byId[p[1]]).length - 1), from: {view: 'cases'}, full: true});
+  if (k !== 'cover' && SEQ.includes(k)) return jump(k, true);
+  go('cover');
+}
+addEventListener('hashchange', fromHash);
+fromHash();
+})();
+</script>
+</body>
+</html>
